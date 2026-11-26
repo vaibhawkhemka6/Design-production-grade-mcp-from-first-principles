@@ -36,4 +36,4 @@ _To be added._
 
 ## License
 
-_To be decided._
+[MIT](LICENSE)
