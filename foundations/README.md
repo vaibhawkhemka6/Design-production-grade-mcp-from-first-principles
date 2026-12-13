@@ -95,7 +95,7 @@ provider. The shared server plumbing is in `core/`, Docker/Compose in `infra/`.
 
 Claude Desktop connects to PeopleDesk over Streamable HTTP through the `mcp-remote` bridge.
 
-Editable diagram: [foundations/foundations-architecture.excalidraw](../foundations/foundations-architecture.excalidraw)
+Editable diagram: [foundations/diagrams/foundations-architecture.excalidraw](diagrams/foundations-architecture.excalidraw)
 (open it at [excalidraw.com](https://excalidraw.com) via *Open*, or with the VS Code Excalidraw extension).
 
 ```

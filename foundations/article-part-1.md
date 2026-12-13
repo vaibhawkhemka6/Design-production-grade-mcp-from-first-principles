@@ -522,7 +522,7 @@ This is where it stopped being a diagram. I ran PeopleDesk on my laptop, connect
 
 ### Architecture
 
-![PeopleDesk architecture: Claude Desktop talks stdio to the mcp-remote bridge, which POSTs to the PeopleDesk server in Docker; the server checks identity and role, then reaches Postgres, Redis and a payroll mock](article-4-peopledesk-architecture.png)
+![PeopleDesk architecture: Claude Desktop talks stdio to the mcp-remote bridge, which POSTs to the PeopleDesk server in Docker; the server checks identity and role, then reaches Postgres, Redis and a payroll mock](diagrams/article-4-peopledesk-architecture.png)
 
 | Part | What it does |
 | --- | --- |
