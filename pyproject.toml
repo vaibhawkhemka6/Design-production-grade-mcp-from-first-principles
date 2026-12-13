@@ -1,0 +1,52 @@
+[project]
+name = "production-grade-mcp"
+version = "0.1.0"
+description = "Production-grade MCP servers from first principles: shared core + case studies"
+requires-python = ">=3.12"
+dependencies = ["mcp-core", "peopledesk", "peopledesk-mocks"]
+
+[tool.uv]
+package = false
+# Resolve only versions with wheels for dev Macs and the Linux container image.
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+]
+
+[tool.uv.workspace]
+members = ["core", "foundations", "foundations/mocks"]
+
+[tool.uv.sources]
+mcp-core = { workspace = true }
+peopledesk = { workspace = true }
+peopledesk-mocks = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "testcontainers[postgres]>=4.9",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["core/tests", "foundations/tests", "tests"]
+addopts = "-p peopledesk.testing"
+markers = ["integration: needs Docker (Postgres via testcontainers)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true

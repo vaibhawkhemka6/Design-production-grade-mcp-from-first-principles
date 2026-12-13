@@ -1,0 +1,10 @@
+# Development API keys for M1 (no OAuth yet; M2 replaces these with tokens).
+# Not secrets: they only work against a local PeopleDesk with seed data.
+#   HTTP:  Authorization: Bearer <key>
+#   stdio: MCP_DEV_KEY=<key>
+dev_keys:
+  - {key: dev-ravi,          user_id: E001, name: Ravi Kumar,  roles: [employee], client: agent}
+  - {key: dev-ravi-desktop,  user_id: E001, name: Ravi Kumar,  roles: [employee], client: claude-desktop}
+  - {key: dev-sara,          user_id: E004, name: Sara Thomas, roles: [employee], client: agent}
+  - {key: dev-arjun,         user_id: E003, name: Arjun Mehta, roles: [manager],  client: agent}
+  - {key: dev-meera,         user_id: E002, name: Meera Iyer,  roles: [hr_admin], client: agent}

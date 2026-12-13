@@ -1,0 +1,63 @@
+# PeopleDesk, locally: `docker compose -f infra/docker/docker-compose.yml up --build`
+# MCP endpoint: http://localhost:8000/mcp  (send `Authorization: Bearer dev-ravi`)
+name: peopledesk
+
+x-app-build: &app-build
+  context: ../..
+  dockerfile: infra/docker/python-app.Dockerfile
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: peopledesk
+      POSTGRES_PASSWORD: peopledesk
+      POSTGRES_DB: peopledesk
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peopledesk"]
+      interval: 2s
+      retries: 30
+
+  # Task state (start_onboarding) lives here, so any replica can answer tasks/get.
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  payroll:
+    build: { <<: *app-build, args: { PACKAGE: peopledesk-mocks } }
+    command: ["mock-payroll"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8100"
+    ports: ["8100:8100"]  # POST /_faults to inject delay, 503s or dropped replies
+
+  peopledesk:
+    build: { <<: *app-build, args: { PACKAGE: peopledesk } }
+    command: ["peopledesk", "--transport", "http"]
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      MCP_TASKS_URL: redis://redis:6379/0
+      PEOPLEDESK_DATABASE_URL: postgresql://peopledesk:peopledesk@postgres:5432/peopledesk
+      PAYROLL_URL: http://payroll:8100
+      # canned = no API calls. Set to "claude" and pass ANTHROPIC_API_KEY to use the real model.
+      PEOPLEDESK_LLM: ${PEOPLEDESK_LLM:-canned}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      payroll: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  pgdata:
